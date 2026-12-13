@@ -1,0 +1,18 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Users')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>User accounts</h3>
+<form method="post" action="/admin/users/create" class="row g-2 mb-4">
+  <div class="col-md-2"><input class="form-control" name="name" placeholder="Name" required></div>
+  <div class="col-md-3"><input type="email" class="form-control" name="email" placeholder="Email" required></div>
+  <div class="col-md-2"><input type="password" class="form-control" name="password" placeholder="Password" required></div>
+  <div class="col-md-2"><select class="form-select" name="role"><option>STAFF</option><option>DRIVER</option><option>MANAGER</option><option>ADMIN</option><option>CUSTOMER</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="branchId"><option value="">No branch</option><option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}"></option></select></div>
+  <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+</form>
+<table class="table">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verification</th><th>Active</th><th></th></tr></thead>
+  <tr th:each="u : ${list}"><td th:text="${u.name}"></td><td th:text="${u.email}"></td><td th:text="${u.role}"></td>
+    <td th:text="${u.role == 'CUSTOMER'} ? ${u.verification} : '-'"></td>
+    <td><span class="badge" th:classappend="${u.active} ? 'bg-success' : 'bg-secondary'" th:text="${u.active} ? 'Active' : 'Disabled'"></span></td>
+    <td><form method="post" th:action="@{/admin/users/{id}/toggle(id=${u.id})}"><button class="btn btn-sm btn-outline-dark" th:text="${u.active} ? 'Disable' : 'Enable'"></button></form></td></tr>
+</table>
+</div></body></html>

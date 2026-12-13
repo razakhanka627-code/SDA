@@ -1,0 +1,54 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Staff Desk')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Branch staff desk</h3>
+
+<h5 class="mt-4">1. Customer verification requests</h5>
+<p class="text-muted" th:if="${#lists.isEmpty(pending)}">No pending requests.</p>
+<div class="card mb-2" th:each="c : ${pending}"><div class="card-body row align-items-center">
+  <div class="col-md-5"><b th:text="${c.name}"></b><br><span class="small" th:text="'CNIC ' + ${c.cnic} + ' | License ' + ${c.licenseNo} + ' (expires ' + ${c.licenseExpiry} + ') | DOB ' + ${c.dob}"></span></div>
+  <div class="col-md-3"><a th:href="${c.cnicPath}" target="_blank">View CNIC</a> &middot; <a th:href="${c.licensePath}" target="_blank">View license</a></div>
+  <div class="col-md-4 text-end">
+    <form class="d-inline" method="post" th:action="@{/staff/verify/{id}(id=${c.id})}"><input type="hidden" name="decision" value="approve"><button class="btn btn-sm btn-success">Approve</button></form>
+    <form class="d-inline" method="post" th:action="@{/staff/verify/{id}(id=${c.id})}"><input type="hidden" name="decision" value="reject"><button class="btn btn-sm btn-danger">Reject</button></form>
+  </div></div></div>
+
+<h5 class="mt-4">2. Open bookings (driver assignment, pickup, return)</h5>
+<p class="text-muted" th:if="${#lists.isEmpty(open)}">No open bookings.</p>
+<table class="table table-sm align-middle" th:if="${!#lists.isEmpty(open)}">
+  <thead><tr><th>#</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  <tr th:each="b : ${open}">
+    <td th:text="${b.id}"></td><td th:text="${b.customer.name}"></td>
+    <td th:text="${b.vehicle.model} + ' (' + ${b.vehicle.plate} + ')'"></td>
+    <td th:text="${b.startDate} + ' to ' + ${b.endDate}"></td>
+    <td th:text="${b.selfDrive} ? 'Self-drive' : ('Driver: ' + (${b.driver != null} ? ${b.driver.name} : 'none'))"></td>
+    <td><span class="badge bg-primary" th:text="${b.status}"></span></td>
+    <td>
+      <form class="d-flex gap-1" method="post" action="/staff/assign" th:if="${drivers.containsKey(b.id)}">
+        <input type="hidden" name="bookingId" th:value="${b.id}">
+        <select class="form-select form-select-sm" name="driverId"><option th:each="d : ${drivers.get(b.id)}" th:value="${d.id}" th:text="${d.name}"></option></select>
+        <button class="btn btn-sm btn-outline-primary" th:disabled="${#lists.isEmpty(drivers.get(b.id))}">Assign</button>
+      </form>
+      <a class="btn btn-sm btn-primary" th:if="${b.status == 'CONFIRMED' and (b.selfDrive or b.driver != null)}" th:href="@{/staff/pickup/{id}(id=${b.id})}">Record pickup</a>
+      <span class="small text-muted" th:if="${b.status == 'PICKUP_RECORDED'}">Waiting for customer agreement</span>
+      <a class="btn btn-sm btn-warning" th:if="${b.status == 'RENTED'}" th:href="@{/staff/return/{id}(id=${b.id})}">Process return</a>
+    </td>
+  </tr></tbody>
+</table>
+
+<h5 class="mt-4">3. Customers (blacklist)</h5>
+<table class="table table-sm">
+  <tr th:each="c : ${customers}"><td th:text="${c.name}"></td><td th:text="${c.email}"></td><td th:text="${c.verification}"></td>
+    <td><span class="badge bg-danger" th:if="${c.blacklisted}">BLACKLISTED</span></td>
+    <td><form method="post" th:action="@{/staff/blacklist/{id}(id=${c.id})}"><button class="btn btn-sm btn-outline-dark" th:text="${c.blacklisted} ? 'Remove from blacklist' : 'Blacklist'"></button></form></td></tr>
+</table>
+
+<h5 class="mt-4">4. Open complaints</h5>
+<p class="text-muted" th:if="${#lists.isEmpty(complaints)}">No open complaints.</p>
+<div class="card mb-2" th:each="c : ${complaints}"><div class="card-body">
+  <b th:text="${c.customer.name}"></b>: <span th:text="${c.details}"></span>
+  <form class="d-flex gap-2 mt-2" method="post" th:action="@{/staff/complaints/{id}(id=${c.id})}">
+    <input class="form-control form-control-sm" name="response" placeholder="Resolution message" required><button class="btn btn-sm btn-success">Resolve</button></form></div></div>
+
+<h5 class="mt-4">5. Returned rentals (invoices)</h5>
+<a class="btn btn-sm btn-outline-secondary me-1 mb-1" th:each="b : ${returned}" th:href="@{/staff/invoice/{id}(id=${b.id})}" th:text="'Invoice for #' + ${b.id}"></a>
+</div></body></html>

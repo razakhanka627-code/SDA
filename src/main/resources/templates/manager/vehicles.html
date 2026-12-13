@@ -1,0 +1,14 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Fleet')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="d-flex justify-content-between"><h3>Fleet</h3><a class="btn btn-primary" href="/manager/vehicles/new">Add vehicle</a></div>
+<table class="table align-middle mt-3">
+  <thead><tr><th></th><th>Plate</th><th>Model</th><th>Category</th><th>Branch</th><th>Gear</th><th>Rate</th><th>Odometer</th><th>Status</th><th></th></tr></thead>
+  <tr th:each="v : ${vehicles}">
+    <td><img th:if="${v.photoPath != null}" th:src="${v.photoPath}" height="40" alt=""></td>
+    <td th:text="${v.plate}"></td><td th:text="${v.model}"></td><td th:text="${v.category.name}"></td><td th:text="${v.branch.name}"></td>
+    <td th:text="${v.transmission}"></td><td th:text="${#numbers.formatDecimal(v.dailyRate,1,0)}"></td><td th:text="${v.odometer}"></td>
+    <td><span class="badge bg-secondary" th:text="${v.status}"></span></td>
+    <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/vehicles/{id}/edit(id=${v.id})}">Edit</a>
+      <form class="d-inline" method="post" th:action="@{/manager/vehicles/{id}/remove(id=${v.id})}"><button class="btn btn-sm btn-outline-danger">Remove</button></form></td>
+  </tr>
+</table>
+</div></body></html>

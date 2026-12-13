@@ -1,0 +1,11 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Sign up')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="row justify-content-center"><div class="col-md-4">
+<h3>Create customer account</h3>
+<form method="post" action="/signup">
+  <div class="mb-3"><label class="form-label">Full name</label><input class="form-control" name="name" required></div>
+  <div class="mb-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
+  <div class="mb-3"><label class="form-label">Password (min 6)</label><input class="form-control" type="password" name="password" minlength="6" required></div>
+  <div class="mb-3"><label class="form-label">Date of birth</label><input class="form-control" type="date" name="dob" required></div>
+  <button class="btn btn-primary w-100">Sign up</button>
+</form></div></div>
+</div></body></html>

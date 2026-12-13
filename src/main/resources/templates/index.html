@@ -1,0 +1,36 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Search')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Find your ride</h3>
+<form class="row g-2 mb-4" method="get" action="/">
+  <div class="col-md-2"><label class="form-label">City</label><input class="form-control" name="city" th:value="${city}" placeholder="e.g. Peshawar"></div>
+  <div class="col-md-2"><label class="form-label">Branch</label>
+    <select class="form-select" name="branchId"><option value="">Any</option>
+      <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}" th:selected="${branchId != null and branchId == b.id}"></option></select></div>
+  <div class="col-md-2"><label class="form-label">Pickup date</label><input type="date" class="form-control" name="start" th:value="${start}" th:min="${today}"></div>
+  <div class="col-md-2"><label class="form-label">Return date</label><input type="date" class="form-control" name="end" th:value="${end}" th:min="${today}"></div>
+  <div class="col-md-2"><label class="form-label">Category</label>
+    <select class="form-select" name="categoryId"><option value="">Any</option>
+      <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${categoryId != null and categoryId == c.id}"></option></select></div>
+  <div class="col-md-1"><label class="form-label">Max Rs/day</label><input type="number" class="form-control" name="maxPrice" th:value="${maxPrice}"></div>
+  <div class="col-md-1"><label class="form-label">Gear</label>
+    <select class="form-select" name="transmission"><option value="">Any</option>
+      <option th:selected="${transmission == 'Manual'}">Manual</option><option th:selected="${transmission == 'Automatic'}">Automatic</option></select></div>
+  <div class="col-12"><button class="btn btn-primary">Search</button> <a href="/" class="btn btn-outline-secondary">Reset</a>
+    <span class="text-muted ms-2" th:if="${start != null and end != null}">Showing only vehicles free for the chosen dates.</span></div>
+</form>
+<p th:if="${#lists.isEmpty(vehicles)}" class="alert alert-warning">No vehicles match your search.</p>
+<div class="row g-3">
+  <div class="col-md-4 col-lg-3" th:each="v : ${vehicles}">
+    <div class="card h-100">
+      <img th:if="${v.photoPath != null}" th:src="${v.photoPath}" class="card-img-top vimg" alt="vehicle">
+      <div th:if="${v.photoPath == null}" class="vimg d-flex align-items-center justify-content-center text-muted">No photo</div>
+      <div class="card-body">
+        <h6 class="card-title" th:text="${v.model}"></h6>
+        <div class="small text-muted" th:text="${v.category.name} + ' | ' + ${v.transmission} + ' | ' + ${v.branch.name}"></div>
+        <div class="fw-bold mt-1">Rs <span th:text="${#numbers.formatDecimal(v.dailyRate,1,0)}"></span> / day</div>
+        <span class="badge bg-secondary" th:text="${v.status}"></span>
+        <a class="btn btn-sm btn-success float-end" th:href="@{/customer/book/{id}(id=${v.id},start=${start},end=${end})}">Book</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div></body></html>

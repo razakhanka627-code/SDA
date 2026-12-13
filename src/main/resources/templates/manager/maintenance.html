@@ -1,0 +1,23 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Maintenance')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Maintenance</h3>
+<div class="alert alert-warning" th:if="${!#lists.isEmpty(due)}">
+  <b>Service due:</b> <span th:each="v : ${due}" th:text="${v.model} + ' (' + ${v.plate} + ', ' + ${v.odometer} + ' km)  '"></span></div>
+<form method="post" action="/manager/maintenance/schedule" class="row g-2 mb-4">
+  <div class="col-md-3"><select class="form-select" name="vehicleId"><option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.model} + ' (' + ${v.plate} + ')'"></option></select></div>
+  <div class="col-md-3"><input class="form-control" name="description" placeholder="Oil change, brakes..." required></div>
+  <div class="col-md-2"><input type="date" class="form-control" name="date" required></div>
+  <div class="col-md-2"><input type="number" class="form-control" name="cost" placeholder="Cost (Rs)" value="0"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Schedule service</button></div>
+</form>
+<h5>Maintenance history</h5>
+<table class="table">
+  <thead><tr><th>Vehicle</th><th>Work</th><th>Date</th><th>Cost</th><th>Odometer at service</th><th>Status</th><th></th></tr></thead>
+  <tr th:each="m : ${list}"><td th:text="${m.vehicle.model} + ' (' + ${m.vehicle.plate} + ')'"></td><td th:text="${m.description}"></td>
+    <td th:text="${m.scheduledDate}"></td><td th:text="${#numbers.formatDecimal(m.cost,1,0)}"></td><td th:text="${m.odometerAtService}"></td>
+    <td><span class="badge bg-info" th:text="${m.status}"></span></td>
+    <td>
+      <form class="d-inline" method="post" th:if="${m.status == 'SCHEDULED'}" th:action="@{/manager/maintenance/{id}/start(id=${m.id})}"><button class="btn btn-sm btn-warning">Start (block bookings)</button></form>
+      <form class="d-inline" method="post" th:if="${m.status == 'IN_PROGRESS'}" th:action="@{/manager/maintenance/{id}/complete(id=${m.id})}"><button class="btn btn-sm btn-success">Complete</button></form>
+    </td></tr>
+</table>
+</div></body></html>

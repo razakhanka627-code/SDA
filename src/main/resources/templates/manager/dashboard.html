@@ -1,0 +1,33 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Dashboard')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Fleet &amp; revenue dashboard</h3>
+  <div>Export CSV:
+    <a class="btn btn-sm btn-outline-primary" href="/manager/report.csv?type=revenue">Revenue</a>
+    <a class="btn btn-sm btn-outline-primary" href="/manager/report.csv?type=rentals">Rentals</a>
+    <a class="btn btn-sm btn-outline-primary" href="/manager/report.csv?type=fleet">Fleet</a></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted">Total revenue (Rs)</div><div class="stat" th:text="${#numbers.formatDecimal(totalRevenue,1,0)}"></div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted">Active rentals</div><div class="stat" th:text="${activeRentals}"></div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted">Late rentals</div><div class="stat text-danger" th:text="${#lists.size(lateRentals)}"></div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted">Fleet usage</div><div class="stat"><span th:text="${fleetUsage}"></span>%</div>
+    <div class="progress"><div class="progress-bar" th:style="'width:' + ${fleetUsage} + '%'"></div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card card-body"><h6>Revenue per branch</h6>
+    <div th:each="e : ${revenue}" class="mb-1"><span th:text="${e.key}"></span>: <b>Rs <span th:text="${#numbers.formatDecimal(e.value,1,0)}"></span></b></div></div></div>
+  <div class="col-md-6"><div class="card card-body"><h6>Most rented vehicles</h6>
+    <div th:if="${mostRented.isEmpty()}" class="text-muted">No data yet.</div>
+    <div th:each="e : ${mostRented}"><span th:text="${e.key}"></span>: <b th:text="${e.value} + ' rentals'"></b></div></div></div>
+  <div class="col-md-6"><div class="card card-body"><h6>Fleet status (<span th:text="${fleetSize}"></span> vehicles)</h6>
+    <div th:each="e : ${statusCounts}"><span th:text="${e.key}"></span>: <b th:text="${e.value}"></b></div></div></div>
+  <div class="col-md-6"><div class="card card-body"><h6>Late rentals</h6>
+    <div class="text-muted" th:if="${#lists.isEmpty(lateRentals)}">None.</div>
+    <div th:each="b : ${lateRentals}" class="text-danger" th:text="'#' + ${b.id} + ' ' + ${b.vehicle.model} + ' (' + ${b.customer.name} + '), was due ' + ${b.endDate}"></div></div></div>
+  <div class="col-12"><div class="card card-body"><h6>Pending maintenance</h6>
+    <div class="text-muted" th:if="${#lists.isEmpty(dueVehicles) and #lists.isEmpty(scheduledMaintenance)}">Nothing pending.</div>
+    <div th:each="v : ${dueVehicles}" class="text-warning" th:text="'Service DUE: ' + ${v.model} + ' (' + ${v.plate} + '), odometer ' + ${v.odometer} + ' km'"></div>
+    <div th:each="m : ${scheduledMaintenance}" th:text="'Scheduled: ' + ${m.vehicle.model} + ' on ' + ${m.scheduledDate} + ' - ' + ${m.description} + ' [' + ${m.status} + ']'"></div>
+    <a href="/manager/maintenance" class="mt-2">Manage maintenance</a></div></div>
+</div>
+</div></body></html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Login')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="row justify-content-center"><div class="col-md-5">
+<h3>Login</h3>
+<form method="post" action="/login">
+  <div class="mb-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
+  <div class="mb-3"><label class="form-label">Password</label><input class="form-control" type="password" name="password" required></div>
+  <button class="btn btn-primary w-100">Login</button>
+</form>
+<p class="mt-3">No account? <a href="/signup">Sign up as a customer</a></p>
+<div class="card card-body small text-muted">Demo logins: admin@driveeasy.com / admin123 &middot; manager@driveeasy.com / manager123 &middot; staff@driveeasy.com / staff123 &middot; driver1@driveeasy.com / driver123 &middot; customer@driveeasy.com / customer123</div>
+</div></div>
+</div></body></html>

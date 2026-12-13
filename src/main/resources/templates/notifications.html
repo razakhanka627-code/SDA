@@ -1,0 +1,10 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Alerts')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="d-flex justify-content-between"><h3>Notifications</h3>
+  <form method="post" action="/notifications/read"><button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form></div>
+<p th:if="${#lists.isEmpty(list)}" class="text-muted">No notifications yet.</p>
+<ul class="list-group">
+  <li class="list-group-item" th:each="n : ${list}" th:classappend="${!n.seen} ? 'list-group-item-info'">
+    <span th:text="${n.message}"></span>
+    <small class="text-muted float-end" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}"></small></li>
+</ul>
+</div></body></html>

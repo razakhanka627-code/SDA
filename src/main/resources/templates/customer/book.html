@@ -1,0 +1,19 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Book vehicle')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Book <span th:text="${v.model}"></span></h3>
+<p class="text-muted" th:text="${v.category.name} + ' | ' + ${v.transmission} + ' | at ' + ${v.branch.name} + ' | Rs ' + ${#numbers.formatDecimal(v.dailyRate,1,0)} + ' per day'"></p>
+<form method="post" action="/customer/book" class="row g-3" style="max-width:720px">
+  <input type="hidden" name="vid" th:value="${v.id}">
+  <div class="col-md-6"><label class="form-label">Pickup date</label><input type="date" class="form-control" name="start" th:value="${start}" th:min="${today}" required></div>
+  <div class="col-md-6"><label class="form-label">Return date</label><input type="date" class="form-control" name="end" th:value="${end}" th:min="${today}" required></div>
+  <div class="col-md-6"><label class="form-label">Driving option</label>
+    <select class="form-select" name="driveType"><option value="SELF">Self-drive</option><option value="DRIVER" th:text="'With driver (+ Rs ' + ${#numbers.formatDecimal(driverRate,1,0)} + ' per day)'">With driver</option></select></div>
+  <div class="col-md-6"><label class="form-label">Return branch</label>
+    <select class="form-select" name="returnBranchId">
+      <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}" th:selected="${b.id == v.branch.id}"></option></select>
+    <div class="form-text" th:text="'Returning to a different branch costs Rs ' + ${#numbers.formatDecimal(branchFee,1,0)} + ' extra.'"></div></div>
+  <div class="col-12"><div class="card card-body bg-light">Security deposit: <b th:text="'Rs ' + ${#numbers.formatDecimal(deposit,1,0)}"></b>
+     (simulated payment, refunded after the final bill is deducted)</div></div>
+  <div class="col-md-6"><label class="form-label">Card number (demo, any 12+ digits)</label><input class="form-control" name="cardNumber" placeholder="4242 4242 4242 4242" required></div>
+  <div class="col-12"><button class="btn btn-success">Pay deposit &amp; confirm booking</button> <a href="/" class="btn btn-secondary">Back</a></div>
+</form>
+</div></body></html>

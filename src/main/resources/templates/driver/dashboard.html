@@ -1,0 +1,18 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('My Trips')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="d-flex justify-content-between align-items-center">
+  <h3>My trips</h3>
+  <form class="d-flex gap-2 align-items-center" method="post" action="/driver/status">
+    <span>Status: <span class="badge bg-info" th:text="${me.driverStatus}"></span></span>
+    <button class="btn btn-sm btn-outline-success" name="status" value="AVAILABLE">Set available</button>
+    <button class="btn btn-sm btn-outline-secondary" name="status" value="OFF_DUTY">Set off duty</button>
+  </form>
+</div>
+<p class="text-muted mt-3" th:if="${#lists.isEmpty(trips)}">No trips assigned yet.</p>
+<table class="table mt-3" th:if="${!#lists.isEmpty(trips)}">
+  <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Pickup</th><th>Status</th></tr></thead>
+  <tr th:each="t : ${trips}"><td th:text="${t.id}"></td><td th:text="${t.customer.name}"></td>
+    <td th:text="${t.vehicle.model} + ' (' + ${t.vehicle.plate} + ')'"></td>
+    <td th:text="${t.startDate} + ' to ' + ${t.endDate}"></td><td th:text="${t.pickupBranch.name}"></td>
+    <td><span class="badge bg-primary" th:text="${t.status}"></span></td></tr>
+</table>
+</div></body></html>

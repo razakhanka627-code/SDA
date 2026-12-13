@@ -1,0 +1,13 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Complaints')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Complaints</h3>
+<form method="post" action="/customer/complaints" class="row g-2 mb-4" style="max-width:720px">
+  <div class="col-md-4"><select class="form-select" name="bookingId"><option value="">General complaint</option>
+    <option th:each="b : ${bookings}" th:value="${b.id}" th:text="'Booking #' + ${b.id} + ' ' + ${b.vehicle.model}"></option></select></div>
+  <div class="col-md-6"><input class="form-control" name="details" placeholder="Describe your complaint" required></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Submit</button></div>
+</form>
+<div class="card mb-2" th:each="c : ${list}"><div class="card-body">
+  <span class="badge" th:classappend="${c.status == 'OPEN'} ? 'bg-warning' : 'bg-success'" th:text="${c.status}"></span>
+  <span th:text="${c.details}"></span>
+  <div class="text-success small" th:if="${c.response != null}" th:text="'Staff response: ' + ${c.response}"></div></div></div>
+</div></body></html>

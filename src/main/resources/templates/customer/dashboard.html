@@ -1,0 +1,37 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('My Bookings')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>My bookings</h3>
+  <div>Verification: <span class="badge bg-info" th:text="${me.verification}"></span>
+    <span class="badge bg-danger" th:if="${me.blacklisted}">BLACKLISTED</span>
+    <a class="btn btn-sm btn-outline-primary" href="/customer/verify">Upload / update documents</a></div>
+</div>
+<p th:if="${#lists.isEmpty(bookings)}" class="text-muted">No bookings yet. <a href="/">Search cars</a>.</p>
+<div class="card mb-3" th:each="b : ${bookings}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <h5 th:text="'#' + ${b.id} + ' ' + ${b.vehicle.model} + ' (' + ${b.vehicle.plate} + ')'"></h5>
+      <span class="badge bg-primary" th:text="${b.status}"></span>
+    </div>
+    <div class="text-muted" th:text="${b.startDate} + ' to ' + ${b.endDate} + ' | ' + (${b.selfDrive} ? 'Self-drive' : 'With driver') + ' | pickup ' + ${b.pickupBranch.name} + ', return ' + ${b.returnBranch.name}"></div>
+    <div>Estimated rent: Rs <span th:text="${#numbers.formatDecimal(b.estimatedTotal,1,0)}"></span> &middot; Deposit paid: Rs <span th:text="${#numbers.formatDecimal(b.deposit,1,0)}"></span></div>
+    <div th:if="${!b.selfDrive}">Driver: <b th:text="${b.driver != null} ? ${b.driver.name} : 'not assigned yet'"></b></div>
+    <form class="mt-2" method="post" th:if="${b.status == 'CONFIRMED'}" th:action="@{/customer/cancel/{id}(id=${b.id})}"><button class="btn btn-sm btn-outline-danger">Cancel booking</button></form>
+    <div class="border rounded p-2 mt-2 bg-light" th:if="${b.status == 'PICKUP_RECORDED'}">
+      <b>Digital rental agreement</b>
+      <p class="small mb-1">I confirm I received the vehicle in the recorded condition (odometer <span th:text="${b.pickupOdometer}"></span> km, fuel <span th:text="${b.pickupFuel}"></span> L). I will return it on time and with the same fuel level. Late return, fuel shortfall, extra kilometres and damage will be charged and deducted from my security deposit.</p>
+      <img th:if="${b.pickupPhoto != null}" th:src="${b.pickupPhoto}" height="80" alt="condition photo">
+      <form method="post" th:action="@{/customer/agree/{id}(id=${b.id})}"><button class="btn btn-success btn-sm mt-1">I accept the agreement</button></form>
+    </div>
+    <div th:if="${b.status == 'RETURNED'}" class="mt-2">
+      <a class="btn btn-sm btn-outline-primary" th:href="@{/customer/invoice/{id}(id=${b.id})}">View invoice</a>
+      <form class="row g-2 mt-1" method="post" action="/customer/feedback" th:if="${!rated.contains(b.id)}">
+        <input type="hidden" name="bookingId" th:value="${b.id}">
+        <div class="col-auto"><select class="form-select form-select-sm" name="rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div>
+        <div class="col-auto"><input class="form-control form-control-sm" name="remarks" placeholder="Your feedback"></div>
+        <div class="col-auto"><button class="btn btn-sm btn-outline-success">Rate rental</button></div>
+      </form>
+      <span class="text-success small" th:if="${rated.contains(b.id)}">Thanks for your rating.</span>
+    </div>
+  </div>
+</div>
+</div></body></html>

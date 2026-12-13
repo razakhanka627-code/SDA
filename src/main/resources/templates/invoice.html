@@ -1,0 +1,19 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Invoice')}"></head><body><nav th:replace="~{fragments :: nav}"></nav><div th:replace="~{fragments :: msg}"></div><div class="container mb-5">
+<h3>Invoice #<span th:text="${inv.id}"></span> <small class="text-muted">for booking #<span th:text="${inv.booking.id}"></span></small></h3>
+<p>Customer: <b th:text="${inv.booking.customer.name}"></b> &middot; Vehicle: <b th:text="${inv.booking.vehicle.model} + ' (' + ${inv.booking.vehicle.plate} + ')'"></b>
+   <br>Period: <span th:text="${inv.booking.startDate} + ' to ' + ${inv.booking.endDate}"></span></p>
+<table class="table table-bordered w-auto">
+  <tr><td>Rent</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.rent,1,0)}"></td></tr>
+  <tr><td>Driver charges</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.driverCharge,1,0)}"></td></tr>
+  <tr><td>Late fine (<span th:text="${inv.lateHours}"></span> h)</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.lateFine,1,0)}"></td></tr>
+  <tr><td>Fuel shortfall (<span th:text="${#numbers.formatDecimal(inv.fuelShortfall,1,1)}"></span> L)</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.fuelCharge,1,0)}"></td></tr>
+  <tr><td>Extra mileage (<span th:text="${inv.extraKm}"></span> km)</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.extraMileage,1,0)}"></td></tr>
+  <tr><td>Damage</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.damage,1,0)}"></td></tr>
+  <tr><td>Different-branch return fee</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.branchFee,1,0)}"></td></tr>
+  <tr class="table-light fw-bold"><td>Total bill</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.total,1,0)}"></td></tr>
+  <tr><td>Security deposit paid</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.deposit,1,0)}"></td></tr>
+  <tr class="table-success fw-bold"><td>Refund to customer</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.refund,1,0)}"></td></tr>
+  <tr class="table-warning" th:if="${inv.extraDue > 0}"><td>Extra amount to pay</td><td class="text-end" th:text="${#numbers.formatDecimal(inv.extraDue,1,0)}"></td></tr>
+</table>
+<a th:href="${back}" class="btn btn-secondary">Back</a> <button class="btn btn-outline-primary" onclick="window.print()">Print</button>
+</div></body></html>
